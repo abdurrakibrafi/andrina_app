@@ -841,11 +841,40 @@ class CaregiverHomeController extends GetxController
 
 class _SheetWrapper extends StatelessWidget {
   final Widget child;
-  const _SheetWrapper({required this.child});
+  /// When set, the sheet sits above the keyboard and is capped to this
+  /// fraction of the screen height (scrolls internally) instead of growing
+  /// to full screen. Null keeps the original behaviour.
+  final double? maxHeightFactor;
+  const _SheetWrapper({required this.child, this.maxHeightFactor});
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final mq = MediaQuery.of(context);
+    final bottomInset = mq.viewInsets.bottom;
+
+    if (maxHeightFactor != null) {
+      // Sheet stays fixed at its natural height; the keyboard simply slides
+      // over its lower part instead of pushing the whole sheet up.
+      return Container(
+        constraints: BoxConstraints(
+          maxHeight: mq.size.height * maxHeightFactor!,
+        ),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: mq.padding.bottom + 30,
+          ),
+          child: child,
+        ),
+      );
+    }
+
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -890,6 +919,7 @@ class _CategorySheetState extends State<_CategorySheet> {
   Widget build(BuildContext context) {
     final c = widget.controller;
     return _SheetWrapper(
+      maxHeightFactor: 0.75,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -901,7 +931,10 @@ class _CategorySheetState extends State<_CategorySheet> {
           const SizedBox(height: 20),
           TextField(
             controller: _nameCtrl,
-            autofocus: true,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+            onTapOutside: (_) =>
+                FocusManager.instance.primaryFocus?.unfocus(),
             decoration: _inputDecoration('category_name_label'.tr),
           ),
           const SizedBox(height: 16),

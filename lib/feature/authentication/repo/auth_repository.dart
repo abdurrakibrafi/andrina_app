@@ -7,6 +7,7 @@ import 'package:chatter_bee/services/storage/secure_storage.dart';
 import 'package:chatter_bee/services/communicator_session_service.dart';
 import 'package:chatter_bee/config/app_url.dart';
 import 'package:chatter_bee/services/api_client.dart';
+import 'package:chatter_bee/services/revenueCat_services.dart';
 import 'package:chatter_bee/utils/logger_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
@@ -356,6 +357,7 @@ class AuthRepository {
     await _storage.saveUserRole(role);
     await _storage.saveUserName(loginResponse.user.fullName);
     await _storage.setLoggedIn(true);
+    await RevenueCatService.instance.logIn(loginResponse.user.id);
     final userId = int.tryParse(loginResponse.user.id) ?? 0;
     if (role == 'communicator' && userId != 0) {
       await CommunicatorSessionService.to.setSelected(
@@ -387,6 +389,7 @@ class AuthRepository {
   }
 
   Future<void> _clearAuthData() async {
+    await RevenueCatService.instance.logOut();
     if (Get.isRegistered<CommunicatorSessionService>()) {
       await CommunicatorSessionService.to.clear();
     }

@@ -227,16 +227,19 @@ class _SubCategorySheetState extends State<_SubCategorySheet> {
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final mq = MediaQuery.of(context);
 
+    // Sheet stays fixed at its natural height; the keyboard slides over its
+    // lower part instead of pushing the whole sheet up.
     return Container(
+      constraints: BoxConstraints(maxHeight: mq.size.height * 0.75),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-          left: 20, right: 20, top: 20, bottom: bottomInset + 30,
+          left: 20, right: 20, top: 20, bottom: mq.padding.bottom + 30,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -255,7 +258,10 @@ class _SubCategorySheetState extends State<_SubCategorySheet> {
             const SizedBox(height: 20),
             TextField(
               controller: _nameCtrl,
-              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
               decoration: InputDecoration(
                 labelText: 'sub_category_name_label'.tr,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

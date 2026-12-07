@@ -239,6 +239,7 @@ class CommunicatorRepository {
     }
   }
 
+  ///Press Sentence Api
   Future<void> pressSentence(String sentence) async {
     final text = sentence.trim();
     if (text.isEmpty) return;

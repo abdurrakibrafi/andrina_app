@@ -422,16 +422,19 @@ class _ItemFormSheetState extends State<ItemFormSheet> {
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final mq = MediaQuery.of(context);
 
+    // Sheet stays fixed at its natural height; the keyboard slides over its
+    // lower part instead of pushing the whole sheet up.
     return Container(
+      constraints: BoxConstraints(maxHeight: mq.size.height * 0.8),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-          left: 20, right: 20, top: 20, bottom: bottomInset + 30,
+          left: 20, right: 20, top: 20, bottom: mq.padding.bottom + 30,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -450,7 +453,10 @@ class _ItemFormSheetState extends State<ItemFormSheet> {
             const SizedBox(height: 20),
             TextField(
               controller: _wordCtrl,
-              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
               decoration: InputDecoration(
                 labelText: 'word_label'.tr,
                 hintText: 'word_hint'.tr,

@@ -136,7 +136,14 @@ class CommunicatorAllCategoriesScreen
                   color: const Color(0xFFFFC857),
                   child: GridView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      0,
+                      16,
+                      // Extra space so the last row isn't hidden behind the bottom nav bar
+                      (embedded ? kBottomNavigationBarHeight + 40 : 16) +
+                          MediaQuery.of(context).padding.bottom,
+                    ),
                     gridDelegate:
                     SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: cols,

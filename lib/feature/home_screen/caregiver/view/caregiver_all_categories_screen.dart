@@ -49,6 +49,7 @@ class CaregiverAllCategoriesScreen extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 color: const Color(0xFF1A1A1A))),
         actions: [
+          /* Edit & Add buttons temporarily disabled
           Obx(() => Padding(
             padding: const EdgeInsets.only(right: 8),
             child: GestureDetector(
@@ -91,6 +92,7 @@ class CaregiverAllCategoriesScreen extends StatelessWidget {
             ),
           )
               : const SizedBox.shrink()),
+          */
         ],
       ),
       body: Column(
@@ -190,7 +192,14 @@ class CaregiverAllCategoriesScreen extends StatelessWidget {
                   onRefresh: controller.refresh,
                   color: const Color(0xFFFFC857),
                   child: GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      0,
+                      16,
+                      // Extra space so the last row isn't hidden behind the bottom nav bar
+                      (embedded ? kBottomNavigationBarHeight + 40 : 16) +
+                          MediaQuery.of(context).padding.bottom,
+                    ),
                     gridDelegate:
                     SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: cols,

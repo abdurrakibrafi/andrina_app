@@ -16,6 +16,7 @@ class AppUrl {
   static const String caregiverRegister = '$baseUrl/api/auth/caregiver/register/';
   static const String privacyPolicy = '$baseUrl/api/settings/privacy/';
   static const String support = '$baseUrl/api/settings/support/';
+  static const String revenueCatLinkUser = '$baseUrl/api/subscription/revenuecat/link-user/';
 
   static const String sendInvitation = '$baseUrl/api/auth/invitations/send/';
   static const String acceptInvitation = '$baseUrl/api/auth/invitations/accept/';
@@ -80,4 +81,6 @@ class AppUrl {
 
   static const String pressContent = '/api/communicator/content/pressed/';
   static const String pressSentence = '/api/communicator/sentence/pressed/';
+
+
 }
