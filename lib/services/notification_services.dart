@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:chatter_bee/feature/core_board/controller/core_board_controller.dart';
 import 'package:chatter_bee/services/communicator_session_service.dart';
 import 'package:chatter_bee/services/storage/data_storage.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -135,6 +136,29 @@ class NotificationService extends GetxService {
   void _listenForeground() {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       debugPrint('[FG] ${message.notification?.title}');
+
+      // Silent sync push: refresh the board / Quick Speak slots. Never shown
+      // and never spoken.
+      if (message.data['type'] == 'board_updated') {
+        if (Get.isRegistered<CoreBoardController>()) {
+          CoreBoardController.to.onBoardUpdatedPush(message.data);
+        }
+        return;
+      }
+
+      // Other data-only messages carry nothing to display.
+      final hasTitle = (message.notification?.title ?? message.data['title'])
+              ?.toString()
+              .trim()
+              .isNotEmpty ??
+          false;
+      final hasBody = (message.notification?.body ?? message.data['body'])
+              ?.toString()
+              .trim()
+              .isNotEmpty ??
+          false;
+      if (!hasTitle && !hasBody) return;
+
       _showLocalNotification(message);
     });
   }

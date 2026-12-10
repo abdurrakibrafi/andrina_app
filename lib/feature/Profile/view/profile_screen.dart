@@ -276,7 +276,7 @@ class ProfileScreen extends GetView<ProfileController> {
                 groupValue: selected,
                 title: Text('speech_mode_immediate'.tr),
                 onChanged: (mode) {
-                  if (mode != null) SpeechModeService.to.setMode(mode);
+                  if (mode != null) controller.changeSpeechMode(mode);
                 },
               ),
               RadioListTile<SpeechMode>(
@@ -284,7 +284,7 @@ class ProfileScreen extends GetView<ProfileController> {
                 groupValue: selected,
                 title: Text('speech_mode_build'.tr),
                 onChanged: (mode) {
-                  if (mode != null) SpeechModeService.to.setMode(mode);
+                  if (mode != null) controller.changeSpeechMode(mode);
                 },
               ),
               RadioListTile<SpeechMode>(
@@ -292,7 +292,7 @@ class ProfileScreen extends GetView<ProfileController> {
                 groupValue: selected,
                 title: Text('speech_mode_immediate_only'.tr),
                 onChanged: (mode) {
-                  if (mode != null) SpeechModeService.to.setMode(mode);
+                  if (mode != null) controller.changeSpeechMode(mode);
                 },
               ),
             ],

@@ -1,4 +1,7 @@
+import 'package:chatter_bee/feature/core_board/controller/core_board_controller.dart';
+import 'package:chatter_bee/feature/core_board/widgets/quick_speak_slots_bar.dart';
 import 'package:chatter_bee/feature/home_screen/communicator/contoller/communicator_home_controller.dart';
+import 'package:chatter_bee/widgets/sentence_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,15 +47,38 @@ class CommunicatorAllCategoriesScreen
           onPressed: () => embedded ? controller.goToPage(0) : Get.back(),
         ),
         title: Text(
-          'all_categories'.tr,
+          embedded ? 'all_categories'.tr : 'cb_categories'.tr,
           style: GoogleFonts.nunito(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: const Color(0xFF1A1A1A)),
         ),
+        actions: [
+          if (!embedded)
+            IconButton(
+              tooltip: 'cb_home'.tr,
+              icon: const Icon(Icons.home_rounded, color: Color(0xFF243C4D)),
+              onPressed: CoreBoardController.to.goHomeFromAnywhere,
+            ),
+        ],
       ),
       body: Column(
         children: [
+          // Categories library keeps the sentence builder and Quick Speak.
+          if (!embedded) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Obx(() => SentenceBar(
+                    hint: 'cb_sentence_hint'.tr,
+                    lang: controller.currentLang,
+                    isCooldown: controller.isSpeakCooldown.value,
+                    cooldownCount: controller.cooldownCount.value,
+                    onSpeak: controller.speakQuickSpeak,
+                    onClear: controller.clearQuickSpeak,
+                  )),
+            ),
+            const QuickSpeakSlotsBar(tileHeight: 64),
+          ],
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: Container(

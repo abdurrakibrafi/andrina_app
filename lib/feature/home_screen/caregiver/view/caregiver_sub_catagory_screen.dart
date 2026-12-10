@@ -1,6 +1,8 @@
 import 'package:chatter_bee/feature/home_screen/caregiver/controller/caregiver_sub_catagory_controller.dart';
+import 'package:chatter_bee/feature/core_board/widgets/core_access_bar.dart';
 import 'package:chatter_bee/feature/home_screen/caregiver/view/caregiver_home_screen.dart'
-    show CgFolderCard;
+    show CgFolderCard, CgAACButtonCard;
+import 'package:chatter_bee/widgets/sentence_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -76,8 +78,16 @@ class CaregiverSubCategoryScreen extends StatelessWidget {
           Obx(() => !controller.isEditMode.value
               ? Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: GestureDetector(
-              onTap: controller.showAddSheet,
+            child: PopupMenuButton<String>(
+              onSelected: (v) => v == 'word'
+                  ? controller.addWord()
+                  : controller.showAddSheet(),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                    value: 'word', child: Text('cw_add_button'.tr)),
+                PopupMenuItem(
+                    value: 'sub', child: Text('add_sub_category'.tr)),
+              ],
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
@@ -91,17 +101,22 @@ class CaregiverSubCategoryScreen extends StatelessWidget {
               : const SizedBox.shrink()),
         ],
       ),
-      body: Obx(() {
-        if (controller.isLoading.value) {
-          return const AppShimmerGrid();
-        }
-
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          child: SentenceBar(hint: 'cb_sentence_hint'.tr),
+        ),
+        const CoreAccessBar(),
+        Expanded(child: Obx(() {
         final subs = controller.subCategories.toList();
         final directItems = controller.directItems.toList();
 
-        
-        final extra =
-        (directItems.isNotEmpty && !controller.isEditMode.value) ? 1 : 0;
+        if (controller.isLoading.value && subs.isEmpty && directItems.isEmpty) {
+          return const AppShimmerGrid();
+        }
+
+        // Direct words first (by order), then the sub-category folders.
+        final extra = directItems.length;
 
         if (subs.isEmpty && extra == 0) {
           return Center(
@@ -146,18 +161,21 @@ class CaregiverSubCategoryScreen extends StatelessWidget {
               ),
               itemCount: extra + subs.length,
               itemBuilder: (_, i) {
-                if (extra == 1 && i == 0) {
-                  return CgFolderCard(
-                    imageUrl: controller.parentCategory.imageIcon,
-                    label: controller.parentCategory.name,
-                    subLabel:
-                    '${directItems.length} ${'items_count_suffix'.tr}',
-                    bgColor: _parseColor(controller.parentCategory.color,
-                        const Color(0xFFB5CFD1)),
-                    icon: Icons.apps_rounded,
+                if (i < extra) {
+                  final item = directItems[i];
+                  final editing = controller.isEditMode.value;
+                  return CgAACButtonCard(
+                    imageUrl: item.imageIcon,
+                    label: item.word ?? '',
+                    bgColor:
+                        _parseColor(item.color, const Color(0xFFFFD700)),
                     isSelected: false,
-                    showEditBtn: false,
-                    onTap: controller.openDirectItems,
+                    showEditBtn: editing,
+                    // Editing words happens on the category's item screen.
+                    onTap: editing
+                        ? controller.openDirectItems
+                        : () => controller.onDirectItemTap(item),
+                    onEditTap: controller.openDirectItems,
                   );
                 }
                 final sub = subs[i - extra];
@@ -182,7 +200,8 @@ class CaregiverSubCategoryScreen extends StatelessWidget {
             ),
           );
         });
-      }),
+      })),
+      ]),
     );
   }
 }

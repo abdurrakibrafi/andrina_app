@@ -8,6 +8,7 @@ import 'package:chatter_bee/services/communicator_session_service.dart';
 import 'package:chatter_bee/config/app_url.dart';
 import 'package:chatter_bee/services/api_client.dart';
 import 'package:chatter_bee/services/revenueCat_services.dart';
+import 'package:chatter_bee/services/speech_mode_service.dart';
 import 'package:chatter_bee/utils/logger_utils.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
@@ -247,6 +248,7 @@ class AuthRepository {
     bool? buddyMode,
     String? profileType,
     String? voiceType,
+    String? speechMode,
     File? avatar,
   }) async {
     try {
@@ -257,6 +259,7 @@ class AuthRepository {
       if (buddyMode != null) formMap['buddy_mode'] = buddyMode.toString();
       if (profileType != null) formMap['profile_type'] = profileType;
       if (voiceType != null) formMap['voice_type'] = voiceType;
+      if (speechMode != null) formMap['speech_mode'] = speechMode;
 
       if (avatar != null) {
         formMap['avatar'] = await MultipartFile.fromFile(
@@ -357,6 +360,10 @@ class AuthRepository {
     await _storage.saveUserRole(role);
     await _storage.saveUserName(loginResponse.user.fullName);
     await _storage.setLoggedIn(true);
+    if (Get.isRegistered<SpeechModeService>()) {
+      await SpeechModeService.to
+          .applyServerValue(loginResponse.user.speechMode);
+    }
     await RevenueCatService.instance.logIn(loginResponse.user.id);
     final userId = int.tryParse(loginResponse.user.id) ?? 0;
     if (role == 'communicator' && userId != 0) {

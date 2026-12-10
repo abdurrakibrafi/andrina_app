@@ -38,7 +38,8 @@ class _SplashScreenState extends State<SplashScreen> {
         if (role == "caregiver") {
           Get.offAllNamed(AppRoutes.NAVIGATIONBAR);
         } else if (role == "communicator") {
-          Get.offAllNamed(AppRoutes.COMMUNICATORHOMESCREEN);
+          // Same shell as after login: home + bottom navigation.
+          Get.offAllNamed(AppRoutes.NAVIGATIONBAR);
         } else {
           Get.offAllNamed(AppRoutes.SIGNINSCREEN);
         }

@@ -5,6 +5,8 @@ import 'package:chatter_bee/feature/home_screen/caregiver/controller/caregiver_h
 import 'package:chatter_bee/models/caregiver_models/caregiver_content_model.dart';
 import 'package:chatter_bee/services/communicator_session_service.dart';
 import 'package:chatter_bee/services/pro_access_gate.dart';
+import 'package:chatter_bee/services/sentence_bar_service.dart';
+import 'package:chatter_bee/feature/home_screen/caregiver/view/custom_word_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -79,7 +81,8 @@ class CaregiverSubCategoryController extends GetxController {
 
     if (res.isSuccess && res.data != null) {
       subCategories.value = res.data!.subCategories;
-      directItems.value = res.data!.items;
+      directItems.value = res.data!.items.toList()
+        ..sort((a, b) => a.order.compareTo(b.order));
     }
   }
 
@@ -109,6 +112,23 @@ class CaregiverSubCategoryController extends GetxController {
     } else {
       Get.toNamed('/item-screen', arguments: sub);
     }
+  }
+
+  /// Direct word tap: same as any word (sentence bar, recorded voice).
+  void onDirectItemTap(ItemLite item) {
+    SentenceBarService.to.addToken(
+      text: item.word ?? '',
+      imageUrl: item.imageIcon ?? '',
+      colorHex: item.color,
+      audioUrl: item.speak,
+      lang: _currentLang,
+    );
+  }
+
+  /// Adds a word / photo / voice straight into this category.
+  Future<void> addWord() async {
+    final id = await CustomWordSheet.show(initialCategoryId: parentCategory.id);
+    if (id != null) await _load();
   }
 
   

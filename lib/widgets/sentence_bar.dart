@@ -1,4 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chatter_bee/Repository/communicator_repository/communicator_repository.dart';
+import 'package:chatter_bee/services/storage/data_storage.dart';
 import 'package:chatter_bee/config/app_url.dart';
 import 'package:chatter_bee/config/imagesUrl.dart';
 import 'package:chatter_bee/services/sentence_bar_service.dart';
@@ -133,7 +135,18 @@ class SentenceBar extends StatelessWidget {
                         ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
+              Semantics(
+                button: true,
+                label: 'cb_delete_word'.tr,
+                child: _BarBtn(
+                  color: const Color(0xFFB5CFD1),
+                  onTap: chips.isEmpty ? null : bar.removeLast,
+                  child: const Icon(Icons.backspace_outlined,
+                      color: Colors.white, size: 22),
+                ),
+              ),
+              const SizedBox(width: 8),
               _BarBtn(
                 color: const Color(0xFF7BC5D3),
                 onTap: isCooldown
@@ -142,7 +155,17 @@ class SentenceBar extends StatelessWidget {
                         if (onSpeak != null) {
                           onSpeak!();
                         } else {
+                          final sentence = bar.spokenText;
                           bar.speakAll(lang: lang);
+                          // Every Speak press is reported so the
+                          // caregiver is notified (communicator only).
+                          final role = StorageService()
+                              .getUserRole()
+                              ?.trim()
+                              .toLowerCase();
+                          if (role != 'caregiver' && sentence.isNotEmpty) {
+                            CommunicatorRepository().pressSentence(sentence);
+                          }
                         }
                       },
                 child: isCooldown
@@ -152,7 +175,7 @@ class SentenceBar extends StatelessWidget {
                     : SvgPicture.asset(ImagesLink.speakIcon,
                         width: 22, height: 22),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               _BarBtn(
                 color: const Color(0xFFE57373),
                 onTap: () {

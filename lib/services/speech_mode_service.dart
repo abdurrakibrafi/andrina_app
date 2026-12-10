@@ -37,6 +37,38 @@ class SpeechModeService extends GetxService {
     await prefs.setString(_storageKey, mode.name);
   }
 
+  /// Server value of the profile `speech_mode` field.
+  static String toServer(SpeechMode mode) {
+    switch (mode) {
+      case SpeechMode.speakImmediately:
+        return 'speak_words_immediately';
+      case SpeechMode.buildThenSpeak:
+        return 'build_sentence_then_speak';
+      case SpeechMode.speakImmediatelyOnly:
+        return 'speak_immediately_only';
+    }
+  }
+
+  static SpeechMode? fromServer(Object? value) {
+    switch (value?.toString()) {
+      case 'speak_words_immediately':
+        return SpeechMode.speakImmediately;
+      case 'build_sentence_then_speak':
+        return SpeechMode.buildThenSpeak;
+      case 'speak_immediately_only':
+        return SpeechMode.speakImmediatelyOnly;
+      default:
+        return null;
+    }
+  }
+
+  /// The server decides caregiver notifications from the profile
+  /// `speech_mode`, so the app follows the server value when it gets one.
+  Future<void> applyServerValue(Object? value) async {
+    final mode = fromServer(value);
+    if (mode != null && mode != currentMode.value) await setMode(mode);
+  }
+
   SpeechMode _fromKey(String? value) {
     switch (value) {
       case 'buildThenSpeak':

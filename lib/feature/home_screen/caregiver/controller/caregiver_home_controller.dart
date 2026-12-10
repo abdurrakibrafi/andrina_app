@@ -5,6 +5,7 @@ import 'package:chatter_bee/Repository/caregiver_repository/caregiver_customizat
 import 'package:chatter_bee/config/app_url.dart';
 import 'package:chatter_bee/config/translations/language_controller.dart';
 import 'package:chatter_bee/feature/authentication/repo/auth_repository.dart';
+import 'package:chatter_bee/feature/core_board/controller/core_board_controller.dart';
 import 'package:chatter_bee/models/caregiver_models/caregiver_content_model.dart';
 import 'package:chatter_bee/services/communicator_session_service.dart';
 import 'package:chatter_bee/services/tts_service.dart';
@@ -134,6 +135,7 @@ class CaregiverHomeController extends GetxController
         final data = profileRes.data!['data'] ?? profileRes.data!;
         isBuddyMode.value = data['buddy_mode'] ?? false;
         await StorageService().setBuddyMode(isBuddyMode.value);
+        await SpeechModeService.to.applyServerValue(data['speech_mode']);
       }
     } catch (e) {
       debugPrint('CaregiverHomeController: profile fetch error: $e');
@@ -169,6 +171,9 @@ class CaregiverHomeController extends GetxController
     loadError.value = '';
     final lang = _currentLang;
     isLoading.value = categories.isEmpty && quickSpeaks.isEmpty;
+
+    // Fixed Quick Speak slots for the selected communicator.
+    unawaited(CoreBoardController.ensure().load());
 
     final response = await _repo.getCategoriesLite(
       communicatorId,
@@ -280,6 +285,18 @@ class CaregiverHomeController extends GetxController
       text: qs.word ?? '',
       imageUrl: qs.imageIcon ?? '',
       colorHex: qs.color,
+      audioUrl: qs.speak,
+      lang: _currentLang,
+    );
+  }
+
+  /// Home search result tap: adds the word (recorded voice if any).
+  void selectSearchItem(SearchItemResult item) {
+    SentenceBarService.to.addToken(
+      text: item.word ?? '',
+      imageUrl: item.imageIcon ?? '',
+      colorHex: item.color,
+      audioUrl: item.speak,
       lang: _currentLang,
     );
   }

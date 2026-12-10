@@ -5,6 +5,7 @@ import 'package:chatter_bee/Repository/communicator_repository/communicator_repo
 import 'package:chatter_bee/config/app_url.dart';
 import 'package:chatter_bee/config/translations/language_controller.dart';
 import 'package:chatter_bee/feature/authentication/repo/auth_repository.dart';
+import 'package:chatter_bee/feature/core_board/controller/core_board_controller.dart';
 import 'package:chatter_bee/models/communicator_models/communicator_content_model.dart';
 import 'package:chatter_bee/routes/app_routes.dart';
 import 'package:chatter_bee/services/sentence_bar_service.dart';
@@ -59,6 +60,8 @@ class CommunicatorHomeController extends GetxController
   void onInit() {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
+    // Core boards + Quick Speak slots: cache first, then network.
+    CoreBoardController.ensure().load();
     loadContent();
   }
 
@@ -96,6 +99,7 @@ class CommunicatorHomeController extends GetxController
         final data = profileRes.data!['data'] ?? profileRes.data!;
         isBuddyMode.value = data['buddy_mode'] ?? false;
         await StorageService().setBuddyMode(isBuddyMode.value);
+        await SpeechModeService.to.applyServerValue(data['speech_mode']);
       }
     } catch (e) {
       debugPrint('CommunicatorHomeController: profile fetch error: $e');
@@ -120,7 +124,9 @@ class CommunicatorHomeController extends GetxController
     isLoading.value = false;
   }
 
-  Future<void> refresh() => loadContent();
+  Future<void> refresh() async {
+    await Future.wait([loadContent(), CoreBoardController.ensure().load()]);
+  }
 
   void toggleSearch() {
     if (isSearchOpen.value) {
@@ -170,6 +176,7 @@ class CommunicatorHomeController extends GetxController
       text: word,
       imageUrl: qs.imageIcon ?? '',
       colorHex: qs.color,
+      audioUrl: qs.speak,
       lang: _currentLang,
     );
     _repo.pressContent(contentType: 'quickspeak', contentId: qs.id);

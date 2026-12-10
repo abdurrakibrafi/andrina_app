@@ -94,6 +94,7 @@ class CommunicatorItemController extends GetxController {
       text: item.word ?? '',
       imageUrl: item.imageIcon ?? '',
       colorHex: item.color,
+      audioUrl: item.speak,
       lang: _currentLang,
     );
     _repo.pressContent(contentType: 'item', contentId: item.id);

@@ -12,6 +12,7 @@ import 'package:chatter_bee/services/pro_access_gate.dart';
 import 'package:chatter_bee/services/storage/data_storage.dart';
 import 'package:chatter_bee/services/storage/secure_storage.dart';
 import 'package:chatter_bee/services/communicator_session_service.dart';
+import 'package:chatter_bee/services/speech_mode_service.dart';
 import 'package:chatter_bee/widgets/app_shimmer.dart';
 import 'package:chatter_bee/utils/app_toast.dart';
 
@@ -53,6 +54,7 @@ class ProfileController extends GetxController {
         avatarUrl.value = profileData['avatar'] ?? '';
         isBuddyBeeMode.value = profileData['buddy_mode'] ?? false;
         StorageService().setBuddyMode(isBuddyBeeMode.value);
+        await SpeechModeService.to.applyServerValue(profileData['speech_mode']);
         final role = profileData['role'] ?? '';
         selectedRole.value = _capitalizeRole(role);
         if (role.toString().toLowerCase() == 'caregiver') {
@@ -90,6 +92,20 @@ class ProfileController extends GetxController {
     isBuddyBeeMode.value = value;
     await StorageService().setBuddyMode(value);
     await _authRepository.updateProfile(buddyMode: value);
+  }
+
+  /// Saves the speech mode on the device and on the profile. The server uses
+  /// the profile value to decide caregiver notifications.
+  Future<void> changeSpeechMode(SpeechMode mode) async {
+    final previous = SpeechModeService.to.currentMode.value;
+    if (mode == previous) return;
+    await SpeechModeService.to.setMode(mode);
+    final res = await _authRepository.updateProfile(
+        speechMode: SpeechModeService.toServer(mode));
+    if (!res.isSuccess) {
+      await SpeechModeService.to.setMode(previous);
+      AppToast.error(res.message);
+    }
   }
 
   Future<void> loadSwitchableUsers() async {

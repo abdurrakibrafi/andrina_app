@@ -63,6 +63,7 @@ class UserData {
   final bool isProfileCompleted;
   final bool isPro;
   final bool isActive;
+  final String? speechMode;
 
   UserData({
     required this.id,
@@ -73,6 +74,7 @@ class UserData {
     this.isProfileCompleted = false,
     this.isPro = false,
     this.isActive = true,
+    this.speechMode,
   });
 
   factory UserData.fromJson(Map<String, dynamic> json) {
@@ -85,6 +87,7 @@ class UserData {
       isProfileCompleted: json['is_profile_completed'] ?? false,
       isPro: json['is_pro'] ?? false,
       isActive: json['is_active'] ?? true,
+      speechMode: json['speech_mode']?.toString(),
     );
   }
 

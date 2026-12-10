@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chatter_bee/config/app_url.dart';
 import 'package:chatter_bee/config/imagesUrl.dart';
+import 'package:chatter_bee/feature/core_board/widgets/core_access_bar.dart';
 import 'package:chatter_bee/feature/home_screen/communicator/contoller/communicator_item_controller.dart';
 import 'package:chatter_bee/feature/home_screen/communicator/view/communicator_home_screen.dart';
 import 'package:chatter_bee/models/communicator_models/communicator_content_model.dart';
@@ -67,6 +68,10 @@ class CommunicatorItemScreen extends GetView<CommunicatorItemController> {
               ),
             );
           }),
+
+          // Home + pinned core words (tablet) so core vocabulary stays
+          // reachable inside a category.
+          const CoreAccessBar(),
 
           const SizedBox(height: 14),
 

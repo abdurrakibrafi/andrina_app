@@ -184,6 +184,7 @@ class CaregiverItemController extends GetxController {
       text: item.word ?? '',
       imageUrl: item.imageIcon ?? '',
       colorHex: item.color,
+      audioUrl: item.speak,
       lang: _currentLang,
     );
   }
@@ -358,6 +359,10 @@ class CaregiverItemController extends GetxController {
 
   Future<void> toggleFormAudioPlayback() async {
     if (formAudioFile.value == null) return;
+    if (_soundPlayer == null) {
+      _soundPlayer = FlutterSoundPlayer();
+      await _soundPlayer!.openPlayer();
+    }
     if (isPlayingFormAudio.value) {
       await _soundPlayer!.stopPlayer();
       isPlayingFormAudio.value = false;

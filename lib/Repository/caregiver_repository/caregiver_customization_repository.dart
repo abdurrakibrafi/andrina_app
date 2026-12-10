@@ -371,6 +371,43 @@ class CaregiverCustomizationRepository {
     }
   }
 
+  /// Creates a custom word for [communicatorId].
+  ///
+  /// With a photo: `upload-custom-image/` (Pro; 403 = paywall).
+  /// Without a photo: `create-item/` (text + optional voice works on Free).
+  /// [categoryId] null saves the word under "All Categories".
+  Future<ApiResponse<dynamic>> createCustomWord({
+    required String word,
+    required String color,
+    required int communicatorId,
+    int? categoryId,
+    File? imageFile,
+    File? audioFile,
+    String lang = 'en',
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        'word': word,
+        'color': color,
+        'communicator_id': communicatorId.toString(),
+        'lang': lang,
+        if (categoryId != null) 'category_id': categoryId.toString(),
+        if (imageFile != null)
+          'image_icon': await MultipartFile.fromFile(imageFile.path,
+              filename: imageFile.path.split('/').last),
+        if (audioFile != null)
+          'speak': await MultipartFile.fromFile(audioFile.path,
+              filename: '${DateTime.now().millisecondsSinceEpoch}.aac',
+              contentType: DioMediaType('audio', 'aac')),
+      });
+      return await _apiClient.multipartPost(
+          imageFile != null ? AppUrl.uploadCustomImage : AppUrl.createItem,
+          formData: formData);
+    } catch (e) {
+      return ApiResponse.error(statusCode: 500, message: e.toString());
+    }
+  }
+
   
   Future<ApiResponse<dynamic>> updateItem({
     required int itemId,

@@ -1,5 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chatter_bee/config/translations/language_controller.dart';
+import 'package:chatter_bee/feature/core_board/widgets/core_access_bar.dart';
 import 'package:chatter_bee/feature/home_screen/communicator/contoller/communicator_sub_category_controller.dart';
+import 'package:chatter_bee/feature/home_screen/communicator/view/communicator_home_screen.dart';
+import 'package:chatter_bee/widgets/sentence_bar.dart';
 import 'package:chatter_bee/models/communicator_models/communicator_content_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -48,18 +52,28 @@ class CommunicatorSubCategoryScreen
           ),
         ),
       ),
-      body: OrientationBuilder(
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          child: SentenceBar(
+            hint: 'cb_sentence_hint'.tr,
+            lang: LanguageController.to.currentLocale.value.languageCode,
+          ),
+        ),
+        const CoreAccessBar(),
+        Expanded(child: OrientationBuilder(
         builder: (context, _) {
           final cols = _crossAxisCount(context);
           return Obx(() {
             final subs = controller.subCategories.toList();
+            final items = controller.items.toList();
+            final selectedId = controller.selectedItemId.value;
 
-            
-            if (controller.isLoading.value && subs.isEmpty) {
+            if (controller.isLoading.value && subs.isEmpty && items.isEmpty) {
               return const AppShimmerGrid();
             }
 
-            if (subs.isEmpty) {
+            if (subs.isEmpty && items.isEmpty) {
               return Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -87,9 +101,21 @@ class CommunicatorSubCategoryScreen
                   mainAxisSpacing: 12,
                   childAspectRatio: 0.82,
                 ),
-                itemCount: subs.length,
+                // Direct words first (by order), then sub-category folders.
+                itemCount: items.length + subs.length,
                 itemBuilder: (_, i) {
-                  final sub = subs[i];
+                  if (i < items.length) {
+                    final item = items[i];
+                    return AACButtonCard(
+                      imageUrl: item.imageIcon,
+                      label: item.word ?? '',
+                      bgColor:
+                          _parseColor(item.color, const Color(0xFFFFD700)),
+                      isSelected: selectedId == item.id,
+                      onTap: () => controller.onItemTap(item),
+                    );
+                  }
+                  final sub = subs[i - items.length];
                   return _SubCategoryCard(
                     sub: sub,
                     onTap: () => controller.onSubCategoryTap(sub),
@@ -99,7 +125,8 @@ class CommunicatorSubCategoryScreen
             );
           });
         },
-      ),
+      )),
+      ]),
     );
   }
 }
@@ -176,7 +203,7 @@ class _SubCategoryCard extends StatelessWidget {
                       ),
                       if (sub.itemsCount > 0)
                         Text(
-                          '${sub.itemsCount} ${'items_suffix'.tr}',
+                          '${sub.itemsCount} ${'items_count_suffix'.tr}',
                           style: TextStyle(
                               fontSize: 9, color: Colors.grey[400]),
                         ),

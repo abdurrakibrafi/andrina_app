@@ -58,6 +58,7 @@ class AppUrl {
   static const String createSubCategory = '$baseUrl/api/caregiver/content/create-subcategory/';
   static const String createItem = '$baseUrl/api/caregiver/content/create-item/';
   static const String createQuickSpeak = '$baseUrl/api/caregiver/content/create-quickspeak/';
+  static const String uploadCustomImage = '$baseUrl/api/caregiver/content/upload-custom-image/';
 
   
   static String getCommunicatorContent({String lang = 'en'}) =>
@@ -78,6 +79,12 @@ class AppUrl {
     if (path.startsWith('http')) return path;
     return '$baseUrl$path';
   }
+
+  // Core-first board + fixed Quick Speak slots
+  static const String coreBoards = '/api/communicator/boards/';
+  static const String quickSpeakSlots = '/api/communicator/quick-speak-slots/';
+  static String quickSpeakSlot(int slot) =>
+      '/api/communicator/quick-speak-slots/$slot/';
 
   static const String pressContent = '/api/communicator/content/pressed/';
   static const String pressSentence = '/api/communicator/sentence/pressed/';
