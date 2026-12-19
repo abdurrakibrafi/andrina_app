@@ -160,6 +160,11 @@ class CaregiverHomeController extends GetxController
 
   
   Future<void> loadContent() async {
+    // A failed lookup at startup (slow network) must not leave the home
+    // empty forever: try to pick the linked communicator again.
+    if (CommunicatorSessionService.to.communicatorId.value == 0) {
+      await CommunicatorSessionService.to.resolveActivityCommunicatorId();
+    }
     final communicatorId = CommunicatorSessionService.to.communicatorId.value;
     if (communicatorId == 0) {
       categories.clear();

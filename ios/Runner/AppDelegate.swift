@@ -19,6 +19,9 @@ import UserNotifications
     }
 
     UNUserNotificationCenter.current().delegate = self
+    // Plugins now register after launch (UIScene), so firebase_messaging
+    // misses its launch hook. Ask for the APNs token here.
+    application.registerForRemoteNotifications()
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

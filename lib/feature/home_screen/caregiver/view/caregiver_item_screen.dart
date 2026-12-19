@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:chatter_bee/feature/core_board/widgets/core_access_bar.dart';
 import 'package:chatter_bee/routes/app_routes.dart';
 import 'package:chatter_bee/widgets/sentence_bar.dart';
 import 'package:chatter_bee/config/app_url.dart';
@@ -102,26 +103,27 @@ class CaregiverItemScreen extends StatelessWidget {
               : const SizedBox.shrink()),
         ],
       ),
-      body: Obx(() {
-        if (controller.isLoading.value) {
-          return const AppShimmerGrid();
-        }
-
-        final extra = controller.isEditMode.value ? 0 : 1;
-        final items = controller.items.toList();
-        final selectedId = controller.selectedItemId.value;
-        final selectedIds = controller.selectedIds.toSet();
-
-        return Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            child: SentenceBar(
-              hint: 'tap_an_item'.tr,
-              onSpeak: controller.speakSelected,
-              onClear: controller.clearSelectionBar,
-            ),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          child: SentenceBar(
+            hint: 'tap_an_item'.tr,
+            onSpeak: controller.speakSelected,
+            onClear: controller.clearSelectionBar,
           ),
-          Expanded(child: OrientationBuilder(builder: (context, _) {
+        ),
+        const CoreAccessBar(),
+        Expanded(child: Obx(() {
+          if (controller.isLoading.value) {
+            return const AppShimmerGrid();
+          }
+
+          final extra = controller.isEditMode.value ? 0 : 1;
+          final items = controller.items.toList();
+          final selectedId = controller.selectedItemId.value;
+          final selectedIds = controller.selectedIds.toSet();
+
+          return OrientationBuilder(builder: (context, _) {
             final cols = _crossAxisCount(context);
             return RefreshIndicator(
               onRefresh: controller.refresh,
@@ -170,9 +172,9 @@ class CaregiverItemScreen extends StatelessWidget {
                 },
               ),
             );
-          })),
-        ]);
-      }),
+          });
+        })),
+      ]),
     );
   }
 }
